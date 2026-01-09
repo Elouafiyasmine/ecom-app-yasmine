@@ -1,0 +1,65 @@
+<div class="bills-container" *ngIf="!loading; else loadingTpl">
+    <div class="header-actions">
+        <h2>Orders & Bills</h2>
+        <div class="filter-context" *ngIf="route.snapshot.queryParamMap.get('customerId')">
+            <span>Viewing bills for Customer #{{ route.snapshot.queryParamMap.get('customerId') }}</span>
+            <button class="btn-clear" routerLink="/bills">Clear Filter</button>
+        </div>
+    </div>
+
+    <div class="bills-list" *ngIf="bills && bills.length > 0; else noBills">
+        <div *ngFor="let bill of bills" class="bill-card">
+            <div class="bill-header" (click)="viewDetails(bill)">
+                <div class="bill-id">Order #{{ bill.id }}</div>
+                <div class="bill-date">{{ bill.billingDate | date:'mediumDate' }}</div>
+                <div class="bill-customer">
+                    <span *ngIf="bill.customer">{{ bill.customer.name }} ({{ bill.customer.email }})</span>
+                    <span *ngIf="!bill.customer">Customer ID: {{ bill.customerId }}</span>
+                </div>
+                <div class="bill-action">
+                    <span class="icon" *ngIf="selectedBill !== bill">👇</span>
+                    <span class="icon" *ngIf="selectedBill === bill">👆</span>
+                </div>
+            </div>
+
+            <div class="bill-details" *ngIf="selectedBill === bill">
+                <h4>Order Items</h4>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Item ID</th>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Qty</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of bill.productItems">
+                            <td>{{ item.id }}</td>
+                            <td>
+                                <span *ngIf="item.product">{{ item.product.name }}</span>
+                                <span *ngIf="!item.product">#{{ item.productId }}</span>
+                            </td>
+                            <td>{{ item.unitPrice | currency:'USD' }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ (item.unitPrice * item.quantity) | currency:'USD' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <ng-template #noBills>
+        <div class="no-bills">
+            <p>No bills found.</p>
+        </div>
+    </ng-template>
+</div>
+
+<ng-template #loadingTpl>
+    <div class="no-bills">
+        <p>Loading your bills...</p>
+    </div>
+</ng-template>
